@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Hidden Objects — Find Every Secret | pipygames.com</title>
+<meta name="description" content="Search 60 hand-painted worlds for hidden treasures. Zoom, scan and collect every object in this relaxing seek-and-find adventure on pipygames.com." />
+<meta name="author" content="pipygames.com" />
+<meta name="theme-color" content="#1b1038" />
+<link rel="icon" type="image/png" href="assets/images/favicon.png" />
+
+<!-- ===== 社媒预览：Open Graph ===== -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Hidden Objects — Find Every Secret" />
+<meta property="og:description" content="60 hand-painted scenes. Hundreds of hidden objects. How sharp are your eyes?" />
+<meta property="og:image" content="https://pipygames.com/game/hidden-objects/assets/images/og-cover.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://pipygames.com/game/hidden-objects" />
+<meta property="og:site_name" content="pipygames.com" />
+<!-- ===== 社媒预览：Twitter Card ===== -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Hidden Objects — Find Every Secret" />
+<meta name="twitter:description" content="60 hand-painted scenes, hundreds of hidden objects. Play free on pipygames.com." />
+<meta name="twitter:image" content="https://pipygames.com/game/hidden-objects/assets/images/og-cover.jpg" />
+
+<link rel="stylesheet" href="styles.css" />
+
+<!-- 线上站点 SDK：失败时 src/core/sdk.js 自动落回 src/sdk/pipysdk.min.js 本地源码 -->
+<script src="src/sdk/sdk.config.js"></script>
+<script defer src="https://pipygames.com/sdk/pipysdk.min.js"
+        data-app-id="hidden-objects" data-app-name="Hidden Objects"
+        referrerpolicy="strict-origin-when-cross-origin"
+        onerror="window.__HO_SDK_REMOTE_FAIL__=true"></script>
+
+<!-- ES Module 开发版入口 + importmap（three 按需，本作 2D 不加载） -->
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ============ 开屏：动画放大镜扫描 + 轨道光点（非静态进度条） ============ -->
+  <div id="splash" class="screen splash">
+    <div class="splash-art"></div>
+    <canvas id="splash-canvas" width="520" height="520"></canvas>
+    <div class="splash-brand">pipygames<span>.com</span></div>
+    <div class="splash-hint" data-i18n="splashHint"></div>
+    <div class="splash-load" data-i18n="splashLoading"></div>
+  </div>
+
+  <!-- ============ 主菜单 ============ -->
+  <div id="menu" class="screen menu hidden">
+    <div class="menu-art"></div>
+    <div class="menu-inner">
+      <div class="menu-emblem"></div>
+      <h1 class="menu-title"><span class="t1" data-i18n="titleLine1"></span><br/><span class="t2" data-i18n="titleLine2"></span></h1>
+      <div class="menu-tagline" data-i18n="menuTagline"></div>
+      <div class="menu-progress" id="menu-progress"></div>
+      <button id="btn-play" class="btn btn-primary btn-xl" data-i18n="play"></button>
+      <div class="menu-row">
+        <button id="btn-levels" class="btn btn-secondary" data-i18n="levels"></button>
+        <button id="btn-howto" class="btn btn-secondary" data-i18n="howto"></button>
+        <button id="btn-share-menu" class="btn btn-share" data-i18n="share"></button>
+      </div>
+      <div class="menu-row small">
+        <button id="btn-sound" class="btn btn-ghost btn-sm"></button>
+        <button id="btn-reset" class="btn btn-ghost btn-sm" data-i18n="resetSave"></button>
+      </div>
+      <div class="menu-brand">pipygames.com</div>
+    </div>
+  </div>
+
+  <!-- ============ 场景区 ============ -->
+  <div id="scene-view" class="hidden">
+    <canvas id="scene"></canvas>
+    <div class="scene-top">
+      <button id="btn-back" class="icon-btn back-btn" data-i18n-aria="back"><span class="glyph-back"></span></button>
+      <div id="scene-badge" class="scene-badge"></div>
+      <div class="scene-top-right">
+        <button id="btn-guide" class="icon-btn guide-btn hidden" data-i18n="guide"></button>
+        <button id="btn-pause" class="icon-btn pause-btn" data-i18n-aria="pause"><span class="glyph-pause"></span></button>
+      </div>
+    </div>
+    <!-- 引导层：原创手部精灵 + 气泡 -->
+    <div id="guide-layer" class="hidden" data-step="0">
+      <div id="guide-hand" class="guide-hand"><i class="guide-ring"></i></div>
+      <div id="guide-bubble" class="guide-bubble">
+        <b id="guide-title"></b><span id="guide-body"></span>
+      </div>
+      <button id="guide-skip" class="guide-skip" data-i18n="guideSkip"></button>
+    </div>
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <!-- ============ 底部 HUD ============ -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div id="hud-scene" class="hud-scene"></div>
+      <div id="hud-diff" class="hud-diff"></div>
+      <div id="hud-cards" class="hud-cards"></div>
+    </div>
+    <div class="hud-center">
+      <div class="pill coin-pill"><i class="coin-ico"></i><b id="hud-coins">0</b></div>
+      <button id="btn-hint" class="pill hint-pill"><i class="lens-ico"></i><b id="hud-hint-cost">50</b></button>
+      <button id="btn-share-hud" class="icon-btn share-mini" data-i18n-aria="share"><span class="glyph-share"></span></button>
+    </div>
+    <div class="hud-right">
+      <span class="total-label" data-i18n="found"></span>
+      <div class="total-count"><b id="hud-found">0</b><span>/</span><i id="hud-total">0</i></div>
+    </div>
+  </div>
+
+  <!-- ============ 弹窗 ============ -->
+  <div id="modal-pause" class="modal hidden">
+    <div class="modal-panel panel-material">
+      <h2 class="panel-title" data-i18n="paused"></h2>
+      <button id="btn-resume" class="btn btn-primary btn-lg" data-i18n="resume"></button>
+      <button id="btn-restart" class="btn btn-secondary btn-lg" data-i18n="restart"></button>
+      <button id="btn-quit" class="btn btn-ghost btn-lg" data-i18n="quit"></button>
+    </div>
+  </div>
+
+  <div id="modal-win" class="modal hidden">
+    <div class="modal-panel panel-material win-panel">
+      <div class="win-emblem"></div>
+      <h2 class="panel-title gold" data-i18n="levelComplete"></h2>
+      <div class="win-sub" data-i18n="allFound"></div>
+      <div class="win-reward"><i class="coin-ico big"></i><b id="win-bonus">+0</b></div>
+      <button id="btn-next" class="btn btn-primary btn-lg" data-i18n="nextLevel"></button>
+      <div class="win-row">
+        <button id="btn-replay" class="btn btn-secondary" data-i18n="replay"></button>
+        <button id="btn-win-share" class="btn btn-share" data-i18n="share"></button>
+        <button id="btn-win-menu" class="btn btn-ghost" data-i18n="menu"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-howto" class="modal hidden">
+    <div class="modal-panel panel-material">
+      <h2 class="panel-title" data-i18n="howtoTitle"></h2>
+      <ol class="howto-list">
+        <li data-i18n="howto1"></li><li data-i18n="howto2"></li>
+        <li data-i18n="howto3"></li><li data-i18n="howto4"></li><li data-i18n="howto5"></li>
+      </ol>
+      <button id="btn-howto-close" class="btn btn-primary btn-lg" data-i18n="howtoClose"></button>
+    </div>
+  </div>
+
+  <div id="modal-levels" class="modal hidden">
+    <div class="modal-panel panel-material wide">
+      <h2 class="panel-title" data-i18n="levelSelect"></h2>
+      <div id="level-grid" class="level-grid"></div>
+      <button id="btn-levels-close" class="btn btn-secondary btn-lg" data-i18n="close"></button>
+    </div>
+  </div>
+
+  <!-- ============ 分享面板（展开/收起动画） ============ -->
+  <div id="share-backdrop" class="hidden" ></div>
+  <section id="share-panel" class="share-panel collapsed hidden" aria-hidden="true">
+    <button id="share-toggle" class="share-toggle">
+      <span class="share-toggle-ico"></span>
+      <span class="share-toggle-text" data-i18n="share"></span>
+      <span class="share-caret"></span>
+    </button>
+    <div class="share-body">
+      <h3 data-i18n="shareTitle"></h3>
+      <p class="share-sub" data-i18n="shareSubtitle"></p>
+      <label class="share-label" for="share-nick" data-i18n="shareNickname"></label>
+      <input id="share-nick" class="share-input" type="text" maxlength="24" autocomplete="off"
+             data-i18n-placeholder="sharePlaceholder" />
+      <div id="share-platforms" class="share-platforms"></div>
+      <div class="share-actions">
+        <button id="btn-share-go" class="btn btn-primary" data-i18n="shareGo"></button>
+        <button id="btn-share-card" class="btn btn-secondary" data-i18n="shareCard"></button>
+      </div>
+      <div class="share-foot">pipygames.com</div>
+    </div>
+  </section>
+
+  <!-- ============ 竖屏提示 ============ -->
+  <div id="rotate" class="rotate hidden">
+    <div class="rotate-emblem"></div>
+    <div class="rotate-title" data-i18n="rotateTitle"></div>
+    <div class="rotate-body" data-i18n="rotateBody"></div>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

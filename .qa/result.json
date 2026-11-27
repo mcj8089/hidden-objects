@@ -1,0 +1,107 @@
+[
+  {
+    "name": "启动 / __HO_DEV__ 就绪",
+    "ok": true,
+    "extra": "{\"lang\":\"en\",\"levels\":60,\"sdk\":\"remote\",\"state\":\"menu\"}"
+  },
+  {
+    "name": "关卡数 >= 50",
+    "ok": true,
+    "extra": "60"
+  },
+  {
+    "name": "默认语言 = en",
+    "ok": true,
+    "extra": "en"
+  },
+  {
+    "name": "SDK 有本地回退",
+    "ok": true,
+    "extra": "remote"
+  },
+  {
+    "name": "英文页无中文混排",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "进入关卡",
+    "ok": true,
+    "extra": "{\"state\":\"playing\",\"found\":0,\"total\":27,\"coins\":120,\"cards\":4,\"hudVisible\":true}"
+  },
+  {
+    "name": "4 张目标卡片",
+    "ok": true,
+    "extra": "4"
+  },
+  {
+    "name": "总数计数 > 0",
+    "ok": true,
+    "extra": "27"
+  },
+  {
+    "name": "HUD 可见",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "真实点击命中物件",
+    "ok": true,
+    "extra": "found=1"
+  },
+  {
+    "name": "提示扣 50 金币",
+    "ok": true,
+    "extra": "120 -> 70"
+  },
+  {
+    "name": "清空目标即过关",
+    "ok": true,
+    "extra": "{\"state\":\"win\",\"modal\":true,\"found\":27,\"total\":27}"
+  },
+  {
+    "name": "下一关切换",
+    "ok": true,
+    "extra": "{\"level\":2,\"state\":\"playing\"}"
+  },
+  {
+    "name": "10 个分享平台",
+    "ok": true,
+    "extra": "10"
+  },
+  {
+    "name": "分享卡片可生成 PNG",
+    "ok": true,
+    "extra": "2613374"
+  },
+  {
+    "name": "中文页有中文文案",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "中文页无英文 UI 词",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "未授权域名显示锁屏",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "未授权域名 3 秒后跳转 pipygames.com",
+    "ok": true,
+    "extra": "https://pipygames.com/"
+  },
+  {
+    "name": "single.html 双击可运行",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "无致命控制台错误",
+    "ok": true,
+    "extra": ""
+  }
+]
